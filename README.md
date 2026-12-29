@@ -1,9 +1,9 @@
 # rtsh-calendar
 
-Indian festivals, fasts, tithis and Marathi months for any date from 2000 to 2100. Plain JavaScript, no dependencies, no UI.
+Indian festivals, fasts, tithis and Marathi months for any date from 2000 to 2100. Plain JavaScript, no dependencies. It also has a calendar page (year, month, week, 15 days and day) that apps can show.
 
 ```sh
-npm i github:Ritesh-Dhekane/rtsh-calendar#v1.0.0
+npm i github:Ritesh-Dhekane/rtsh-calendar#v1.1.0
 ```
 
 ```js
@@ -20,5 +20,22 @@ tithiOn('2027-04-07')     // { n, count, paksha, full, text, month: 'Chaitra', f
 - `moon`: depends on sighting the moon, may be a day off.
 - Fasts are Ekadashi (the household, Smarta day) and Sankashti Chaturthi, for New Delhi.
 - The tithi is the one at Mumbai's sunrise. It is a separate import because its data is 52 kB.
+
+## The page
+
+`npx rtsh-calendar public/calendar` copies the page and its data into a folder your app serves. Run it before dev and build, and keep the folder out of git.
+
+To add your own icons to each day, show the page in an iframe on the same origin and set `calendarHost` on the iframe element before it loads:
+
+```js
+iframe.calendarHost = {
+  dark: false,
+  // path: a 24 x 24 stroke icon. short: text in the date's box. value: text in the day view.
+  items: (date) => [{ path: 'M7 6v12M17 6v12M7 12h10', label: 'Gym', value: 'Back, Abs', short: 'BK AB' }],
+  open: (date) => {}, // the icons in the day view were clicked
+}
+```
+
+With a host, the page also shows fasts, its 15 days end today instead of starting today, and it opens in the host's theme.
 
 `npm test` checks the data against published dates. `npm run generate` works the data out again; run it only when a rule in `generate.mjs` changes.
