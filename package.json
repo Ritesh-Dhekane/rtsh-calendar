@@ -1,0 +1,19 @@
+{
+  "name": "rtsh-calendar",
+  "version": "1.0.0",
+  "description": "Indian festivals, fasts, tithis and Marathi months for any date from 2000 to 2100.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    "./tithi": { "types": "./tithi.d.ts", "default": "./tithi.js" }
+  },
+  "files": ["index.js", "index.d.ts", "festivals.js", "tithi.js", "tithi.d.ts", "tithi-data.js"],
+  "scripts": {
+    "generate": "node generate.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "astronomy-engine": "^2.1.19"
+  }
+}
