@@ -299,6 +299,7 @@ td.hol a{font-weight:600}
   .horizon{bottom:calc(65px + env(safe-area-inset-bottom))}
   /* The sun and moon rise and set behind hills; nothing is drawn behind the numbers. */
   .skyon .now{padding-bottom:max(0px,33vw + 348px + 2*var(--ground) - 100dvh)} /* in the middle, or higher on short phones to stay clear of the sun */
+  .skyon .now:has(.cards){padding-bottom:var(--ground)} /* cards need the room: centred in what is left above the sun */
   .arc{display:none}
   .air{border:0}
   .hills{display:block;position:absolute;inset:auto 0 -1px;width:100%;height:92px;stroke:none}
@@ -309,6 +310,7 @@ td.hol a{font-weight:600}
   .sunball{box-shadow:0 0 40px 12px #ffdf9ab3}
   .horizon .lunar{grid-column:1/-1;margin-top:4px;font-size:14px}
   .percent{font-size:30vw}
+  .cards~.percent{font-size:22vw}
   .times{position:relative;grid-template-columns:1fr 1fr}
   .times input{height:48px}
   .times ::-webkit-calendar-picker-indicator{display:none} /* a tap opens the picker anyway, and am/pm times need the room */

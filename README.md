@@ -3,7 +3,7 @@
 Indian festivals, fasts, tithis and Marathi months for any date from 2000 to 2100. Plain JavaScript, no dependencies. It also has a calendar page (year, month, week, 15 days and day) that apps can show.
 
 ```sh
-npm i github:Ritesh-Dhekane/rtsh-calendar#v1.1.1
+npm i github:Ritesh-Dhekane/rtsh-calendar#v1.1.2
 ```
 
 ```js
