@@ -227,10 +227,16 @@ td.hol a{font-weight:600}
 .month .items{margin:4px 2px 0 6px}
 .days .items{gap:4px 12px;font-size:14px;line-height:20px}
 .days .items svg{width:20px;height:20px}
-button.items{justify-content:center;gap:8px 20px;max-width:100%;margin:0 auto 8px;padding:8px 16px;border:0;border-radius:18px;background:none;color:var(--text);font:500 15px/22px 'Inter',system-ui,sans-serif;text-align:left;cursor:pointer}
-button.items svg{width:24px;height:24px}
-button.items:hover{background:var(--soft)}
-button.items:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+/* The day view's cards: up to four in a row, two on phones. See-through, so the sky stays. */
+.cards{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:100%;max-width:calc(var(--n)*190px);margin:0 auto 12px;padding:0;border:0;border-radius:16px;background:none;color:var(--text);font:400 13px/18px 'Inter',system-ui,sans-serif;text-align:left;cursor:pointer}
+.card{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:16px}
+.cards:hover .card{background:var(--soft)}
+.cards:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+.what{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:500}
+.what svg{flex:none;width:20px;height:20px}
+.card .val{font-size:17px;line-height:22px;font-weight:600}
+.card .val,.note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.note{color:var(--muted)}
 
 /* Phones: main buttons in a bar at the bottom, small tools beside the title, dates as large as the width allows. */
 @media (max-width:700px){
@@ -265,8 +271,11 @@ button.items:focus-visible{outline:2px solid var(--text);outline-offset:2px}
   .month .val{display:none}
   .days .items{gap:2px 8px;font-size:12px;line-height:16px}
   .days .items svg{width:16px;height:16px}
-  button.items{gap:4px 14px;padding:6px 8px;font-size:14px}
-  button.items svg{width:20px;height:20px}
+  .cards{grid-template-columns:repeat(min(2,var(--n)),minmax(0,1fr));gap:8px;max-width:none}
+  .card{padding:8px 12px;gap:2px}
+  .card:last-child:nth-child(odd){grid-column:1/-1}
+  .card .val{font-size:15px;line-height:20px}
+  .note{-webkit-line-clamp:1}
   .foot{margin:8px 0 0;padding:0;font-size:11px;line-height:12px}
   .tithi{flex-direction:column;gap:4px}
   .tithi .luna{width:14px;height:14px}
@@ -337,7 +346,7 @@ button.items:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 <script type="module">
 import { festivalsOf, fastsOf } from './data/index.js';
 // An app can show this page in an iframe of its own origin and set `calendarHost` on the iframe element:
-// { dark, items(date) => [{ path, label, value, short }], open(date) }. README.md explains it. Without a host nothing changes.
+// { dark, items(date) => [{ path, label, value, note, short }], open(date) }. README.md explains it. Without a host nothing changes.
 const HOST = window.frameElement?.calendarHost;
 const FIRST = 2000, LAST = 2100;
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -402,16 +411,14 @@ function marathiDay() {
   return `<p class="sub lunar">${SHOW.moon ? moon(t.n) : ''}${text}</p>`;
 }
 
-// The host's icons for a date: short values in the date's box, full ones in the day view, where they open the host's details.
+// The host's items for a date: icons with short text in the date's box, a grid of cards in the day view that opens the host's details.
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 function hostItems(date, full) {
   const items = HOST?.items(date) ?? [];
   if (!items.length) return '';
-  const icons = items.map(x => {
-    const text = full ? x.value || x.label : x.short;
-    return `<span class="item" title="${esc(x.value ? `${x.label}: ${x.value}` : x.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.path}"/></svg><span class="sr">${esc(x.label)}</span>${text ? `<span class="val">${esc(text)}</span>` : ''}</span>`;
-  }).join('');
-  return full ? `<button class="items" id="open" title="See the whole day">${icons}</button>` : `<div class="items">${icons}</div>`;
+  const icon = x => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.path}"/></svg>`;
+  if (full) return `<button class="cards" id="open" title="See the whole day" style="--n:${Math.min(4, items.length)}">${items.map(x => `<span class="card"><span class="what">${icon(x)}${esc(x.label)}</span><span class="val">${esc(x.value || 'Done')}</span>${x.note ? `<span class="note">${esc(x.note)}</span>` : ''}</span>`).join('')}</button>`;
+  return `<div class="items">${items.map(x => `<span class="item" title="${esc([x.label, x.value, x.note].filter(Boolean).join(': '))}">${icon(x)}<span class="sr">${esc(x.label)}</span>${x.short ? `<span class="val">${esc(x.short)}</span>` : ''}</span>`).join('')}</div>`;
 }
 
 // A month as a table; `names` prints festival names in the cells, otherwise they are for screen readers only.

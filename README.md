@@ -3,7 +3,7 @@
 Indian festivals, fasts, tithis and Marathi months for any date from 2000 to 2100. Plain JavaScript, no dependencies. It also has a calendar page (year, month, week, 15 days and day) that apps can show.
 
 ```sh
-npm i github:Ritesh-Dhekane/rtsh-calendar#v1.1.0
+npm i github:Ritesh-Dhekane/rtsh-calendar#v1.1.1
 ```
 
 ```js
@@ -30,9 +30,9 @@ To add your own icons to each day, show the page in an iframe on the same origin
 ```js
 iframe.calendarHost = {
   dark: false,
-  // path: a 24 x 24 stroke icon. short: text in the date's box. value: text in the day view.
-  items: (date) => [{ path: 'M7 6v12M17 6v12M7 12h10', label: 'Gym', value: 'Back, Abs', short: 'BK AB' }],
-  open: (date) => {}, // the icons in the day view were clicked
+  // path: a 24 x 24 stroke icon. short: text in the date's box. value and note: large and small text on the day view's card.
+  items: (date) => [{ path: 'M7 6v12M17 6v12M7 12h10', label: 'Gym', value: 'Back, Abs', note: '45 min', short: 'BK AB' }],
+  open: (date) => {}, // the cards in the day view were clicked
 }
 ```
 

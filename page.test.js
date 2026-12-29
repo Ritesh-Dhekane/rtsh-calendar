@@ -59,7 +59,7 @@ test('says how long 1% of the waking day is', () => {
 test('escapes the host\'s text', () => {
   const source = html.slice(html.indexOf('const esc ='), html.indexOf('// A month as a table'))
   const hostItems = (HOST) => new Function('HOST', `${source}; return hostItems`)(HOST)
-  const out = hostItems({ items: () => [{ path: 'M0 0', label: '<b>"x"', value: '<i>', short: '&' }] })
+  const out = hostItems({ items: () => [{ path: 'M0 0', label: '<b>"x"', value: '<i>', note: '<b>', short: '&' }] })
   for (const full of [false, true]) assert.doesNotMatch(out('2026-12-29', full), /<b>|<i>|"x"|&(?!#)/)
   assert.equal(hostItems(undefined)('2026-12-29'), '')
 })

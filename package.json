@@ -1,6 +1,6 @@
 {
   "name": "rtsh-calendar",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Indian festivals, fasts, tithis and Marathi months for any date from 2000 to 2100, and a calendar page that shows them.",
   "type": "module",
   "sideEffects": false,
