@@ -23,13 +23,19 @@ test('knows sunrise and sunset, and keeps text readable on every sky', () => {
   }
   const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
   const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05)
+  let low = 9
   for (const [date] of SUN) for (let now = 0; now < 86400; now += 60) {
     const sky = skyAt(now, sunTimes(date))
     const worst = Math.min(...[sky.top, sky.mid, sky.bottom].map((c) => contrast(c, sky.night ? '#e6e6f0' : '#222228')))
     // Around first and last light the sky crosses from dark to light within 8 minutes.
     const { rise, set } = sunTimes(date), crossing = Math.abs(now - rise + 2280) <= 300 || Math.abs(now - set - 2280) <= 300
     assert.ok(worst > (crossing ? 3 : 4.5), `${date} ${now / 60} min`)
+    // The cards have no background, so their coloured values sit on the sky too.
+    const inks = [...html.matchAll(sky.night ? /\.starry \.tone-\w+[^{]*\{--ink:(#\w{6})/g : /^\.tone-\w+\{--ink:(#\w{6})/gm)].map((m) => m[1])
+    assert.equal(inks.length, 3)
+    for (const ink of inks) for (const c of [sky.top, sky.mid, sky.bottom]) low = Math.min(low, crossing ? 9 : contrast(c, ink))
   }
+  assert.ok(low > 4.5, `card text ${low}`)
 })
 
 test('works out how much of the waking day is done', () => {
