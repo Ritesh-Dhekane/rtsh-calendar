@@ -3,7 +3,7 @@
 Indian festivals, fasts, tithis and Marathi months for any date from 2000 to 2100. Plain JavaScript, no dependencies. It also has a calendar page (year, month, week, 15 days and day) that apps can show.
 
 ```sh
-npm i github:Ritesh-Dhekane/rtsh-calendar#v1.1.2
+npm i github:Ritesh-Dhekane/rtsh-calendar#v1.2.0
 ```
 
 ```js
@@ -30,11 +30,24 @@ To add your own icons to each day, show the page in an iframe on the same origin
 ```js
 iframe.calendarHost = {
   dark: false,
-  // path: a 24 x 24 stroke icon. short: text in the date's box. value and note: large and small text on the day view's card.
-  items: (date) => [{ path: 'M7 6v12M17 6v12M7 12h10', label: 'Gym', value: 'Back, Abs', note: '45 min', short: 'BK AB' }],
-  open: (date) => {}, // the cards in the day view were clicked
+  // full is true for the day view's cards, false for the small items in the month, week and 15-day views.
+  items: (date, full) => [{
+    key: 'gym',          // optional: with keys, each card in the day view is its own button
+    path: 'M7 6v12M17 6v12M7 12h10', // a 24 x 24 stroke icon
+    label: 'Gym',
+    value: 'Back, Abs',  // large text on the card
+    note: '45 min',      // optional small text
+    short: 'BK AB',      // text in the date's box
+    tone: 'good',        // optional: 'good', 'mid' or 'bad'
+  }],
+  open: (date, key) => {}, // a card was clicked; no key from "See the whole day" or from cards without keys
+  maximized: false,        // optional, with toggleMax
+  toggleMax() {},          // optional: makes the full screen button Maximize / Restore
 }
 ```
+
+- A tone colours the card or item green, amber or red and adds a tick, tilde or cross, read out as "Goal reached", "Close" or "Missed". Any other value is ignored.
+- With `toggleMax`, the button, the F key and (when maximized) Escape call it, on iPhones too. The page only asks: resize the frame with CSS, since moving an iframe in the DOM reloads it. Keep the same `calendarHost` object and keep `maximized` current on it; the page reads it after a toggle, on resize and each second.
 
 With a host, the page also shows fasts, its 15 days end today instead of starting today, and it opens in the host's theme.
 

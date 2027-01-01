@@ -63,3 +63,39 @@ test('escapes the host\'s text', () => {
   for (const full of [false, true]) assert.doesNotMatch(out('2026-12-29', full), /<b>|<i>|"x"|&(?!#)/)
   assert.equal(hostItems(undefined)('2026-12-29'), '')
 })
+
+const hostCards = (items, calls = []) => {
+  const source = html.slice(html.indexOf('const esc ='), html.indexOf('// A month as a table'))
+  return new Function('HOST', `${source}; return hostItems`)({ items: (date, full) => (calls.push(full), items) })
+}
+const item = { path: 'M0 0', label: 'A', value: 'B', short: 'C' }
+
+test('gives every keyed card its own button, and one for the whole day', () => {
+  const calls = []
+  const out = hostCards([{ ...item, key: 'a' }, { ...item, key: 'b"><i>' }], calls)('2026-12-29', true)
+  assert.equal(out.match(/<button/g).length, 3)
+  assert.match(out, /data-key="a"/)
+  assert.match(out, /data-key="b&#34;&#62;&#60;i&#62;"/)
+  assert.match(out, /id="open">See the whole day</)
+  hostCards([item], calls)('2026-12-29')
+  assert.deepEqual(calls, [true, false])
+})
+
+test('keeps one button for items without keys', () => {
+  const out = hostCards([item, item])('2026-12-29', true)
+  assert.equal(out.match(/<button/g).length, 1)
+  assert.match(out, /^<button class="cards" id="open"/)
+  assert.doesNotMatch(out, /data-key|tone-|class="mark"/)
+})
+
+test('marks the three tones in words and lets no other into the page', () => {
+  for (const full of [false, true]) {
+    for (const [tone, words] of [['good', 'Goal reached'], ['mid', 'Close'], ['bad', 'Missed']]) {
+      const out = hostCards([{ ...item, tone }])('2026-12-29', full)
+      assert.ok(out.includes(` tone-${tone}"`) && out.includes(`<span class="sr">${words}</span>`), tone)
+    }
+    for (const tone of ['great', 'constructor', '"><b>']) {
+      assert.doesNotMatch(hostCards([{ ...item, tone }])('2026-12-29', full), /tone-|class="mark"|great|constructor|<b>/)
+    }
+  }
+})

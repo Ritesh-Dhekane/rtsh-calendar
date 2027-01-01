@@ -230,13 +230,62 @@ td.hol a{font-weight:600}
 /* The day view's cards: up to four in a row, two on phones. See-through, so the sky stays. */
 .cards{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:100%;max-width:calc(var(--n)*190px);margin:0 auto 12px;padding:0;border:0;border-radius:16px;background:none;color:var(--text);font:400 13px/18px 'Inter',system-ui,sans-serif;text-align:left;cursor:pointer}
 .card{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:16px}
-.cards:hover .card{background:var(--soft)}
+.cards:not(.keyed):hover .card{background:var(--soft)}
 .cards:focus-visible{outline:2px solid var(--text);outline-offset:4px}
 .what{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:500}
 .what svg{flex:none;width:20px;height:20px}
 .card .val{font-size:17px;line-height:22px;font-weight:600}
 .card .val,.note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .note{color:var(--muted)}
+
+/* With keys each card is a button of its own. */
+.keyed{cursor:default}
+button.card{background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+button.card:hover{background:var(--soft)}
+button.card:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.whole{display:flex;align-items:center;justify-content:center;margin:0 auto 12px;padding:0 18px;cursor:pointer}
+.cards:has(+.whole){margin-bottom:8px}
+/* Tones. A toned card is solid, so its text reads the same on every sky. */
+.tone-good{--ink:#14602b;--tint:#e4f5e7;--edge:#2e9e4f}
+.tone-mid{--ink:#7a4900;--tint:#fff1d6;--edge:#b87900}
+.tone-bad{--ink:#a4211a;--tint:#fde8e6;--edge:#cc443a}
+[data-theme=dark] .tone-good{--ink:#86e0a3;--tint:#14301f;--edge:#4fb377}
+[data-theme=dark] .tone-mid{--ink:#f5c56b;--tint:#33260c;--edge:#d19a34}
+[data-theme=dark] .tone-bad{--ink:#ffa59c;--tint:#3b1a19;--edge:#e0746a}
+.card[class*=tone-]{--text:#111113;--muted:#45454d;border-color:var(--edge);background:var(--tint);color:var(--text)}
+[data-theme=dark] .card[class*=tone-]{--text:#f2f2f4;--muted:#c6c6ce}
+.card[class*=tone-]:hover,.cards:not(.keyed):hover .card[class*=tone-]{background:color-mix(in srgb,var(--tint),var(--edge) 10%)}
+.card[class*=tone-] .val,.card .mark,.item[class*=tone-]{color:var(--ink)}
+.mark{flex:none;display:inline-flex}
+.card .mark{margin-left:auto}
+.card .mark svg{width:16px;height:16px;stroke-width:2.25}
+.items .mark svg{width:11px;height:11px;stroke-width:2.75}
+.label{min-width:0;overflow-wrap:anywhere}
+
+/* Wider screens: wider cards with the last row centred, and larger items where there is room. */
+@media (min-width:701px){
+  .cards{display:flex;flex-wrap:wrap;justify-content:center;max-width:calc(var(--n)*230px)}
+  .cards>.card{width:calc((100% - (var(--n) - 1)*10px)/var(--n) - .5px)}
+  .now:has(.cards){max-width:960px}
+  .now:has(.cards)>:is(.bar,.times){width:100%;max-width:760px;margin-inline:auto}
+  .cards~.percent{font-size:clamp(72px,18vmin,190px)}
+  .cards~.left{margin-bottom:16px}
+  .skyon .now:has(.cards){padding-bottom:max(60px,18dvh - 24px)} /* or the horizon runs through the time fields */
+  .cards:has(>:nth-child(5))~.percent{font-size:clamp(64px,13vmin,150px)}
+  .what{font-size:14px}
+  .card .val{font-size:clamp(17px,2.2vw,20px);line-height:1.3;-webkit-line-clamp:3}
+  .month .items{gap:2px 8px;font-size:13px}
+  .month .item{gap:3px}
+  .days:not(.fifteen) .items{flex-direction:column;gap:8px;font-size:17px;line-height:22px}
+  .days:not(.fifteen) .items svg{width:22px;height:22px}
+  .days:not(.fifteen) .items .mark svg{width:14px;height:14px}
+}
+@media (min-width:701px) and (max-width:960px){
+  .month td{padding:6px 3px}
+  .month .items{gap:1px 4px;margin-inline:2px 0;font-size:12px}
+  .month .items svg{width:15px;height:15px}
+  .month .items .mark svg{width:9px;height:9px}
+}
 
 /* Phones: main buttons in a bar at the bottom, small tools beside the title, dates as large as the width allows. */
 @media (max-width:700px){
@@ -266,13 +315,26 @@ td.hol a{font-weight:600}
   .month td{height:clamp(54px,8.4dvh,72px)}
   .month .cell{align-items:center;min-height:0}
   .month .cell>a{font-size:16px}
-  .month .items{justify-content:center;gap:2px;margin:6px 0 0}
+  .month .items{justify-content:center;gap:3px 6px;max-width:42px;margin:6px auto 0} /* two by two, so the marks stay clear */
   .month .items svg{width:14px;height:14px}
   .month .val{display:none}
+  .month .items .mark{position:absolute;right:-3px;bottom:-1px;border-radius:50%;background:var(--bg)}
+  .month .items .mark svg{width:8px;height:8px;stroke-width:3.5}
   .days .items{gap:2px 8px;font-size:12px;line-height:16px}
   .days .items svg{width:16px;height:16px}
+  .fifteen .items{gap:3px 6px}
+  .fifteen .item{gap:2px}
+  .fifteen .items svg{width:13px;height:13px}
+  .fifteen .items .mark svg{width:9px;height:9px}
   .cards{grid-template-columns:repeat(min(2,var(--n)),minmax(0,1fr));gap:8px;max-width:none}
-  .card{padding:8px 12px;gap:2px}
+  .card{min-height:44px;padding:7px 10px;gap:1px}
+  .whole{height:44px;border-radius:22px}
+  /* five or more: tighter, so the clock stays on the screen */
+  .cards:has(>:nth-child(5)){gap:6px}
+  .cards:has(>:nth-child(5))>*{padding-block:4px}
+  .cards:has(>:nth-child(5)) .note{display:none}
+  .cards:has(>:nth-child(5))~.percent{font-size:17vw}
+  .cards:has(>:nth-child(5))~.left{margin-bottom:10px}
   .card:last-child:nth-child(odd){grid-column:1/-1}
   .card .val{font-size:15px;line-height:20px}
   .note{-webkit-line-clamp:1}
@@ -348,7 +410,8 @@ td.hol a{font-weight:600}
 <script type="module">
 import { festivalsOf, fastsOf } from './data/index.js';
 // An app can show this page in an iframe of its own origin and set `calendarHost` on the iframe element:
-// { dark, items(date) => [{ path, label, value, note, short }], open(date) }. README.md explains it. Without a host nothing changes.
+// { dark, items(date, full) => [{ key?, path, label, value, note?, short, tone?: 'good'|'mid'|'bad' }], open(date, key?),
+//   maximized?, toggleMax?() }. README.md explains it. Without a host nothing changes.
 const HOST = window.frameElement?.calendarHost;
 const FIRST = 2000, LAST = 2100;
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -415,12 +478,21 @@ function marathiDay() {
 
 // The host's items for a date: icons with short text in the date's box, a grid of cards in the day view that opens the host's details.
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+// A tone is also a mark and words, so it does not rest on colour alone. Only these three reach the HTML.
+const TONES = { good: ['Goal reached', 'M3 8.5l3.5 3.5L13 4.5'], mid: ['Close', 'M3 9c1.5-3 3.5-3 5-1s3.5 2 5-1'], bad: ['Missed', 'M4 4l8 8M12 4l-8 8'] };
 function hostItems(date, full) {
-  const items = HOST?.items(date) ?? [];
+  const items = HOST?.items(date, !!full) ?? [];
   if (!items.length) return '';
   const icon = x => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${x.path}"/></svg>`;
-  if (full) return `<button class="cards" id="open" title="See the whole day" style="--n:${Math.min(4, items.length)}">${items.map(x => `<span class="card"><span class="what">${icon(x)}${esc(x.label)}</span><span class="val">${esc(x.value || 'Done')}</span>${x.note ? `<span class="note">${esc(x.note)}</span>` : ''}</span>`).join('')}</button>`;
-  return `<div class="items">${items.map(x => `<span class="item" title="${esc([x.label, x.value, x.note].filter(Boolean).join(': '))}">${icon(x)}<span class="sr">${esc(x.label)}</span>${x.short ? `<span class="val">${esc(x.short)}</span>` : ''}</span>`).join('')}</div>`;
+  const tone = x => (Object.hasOwn(TONES, x.tone) ? x.tone : '');
+  const toned = x => (tone(x) ? ` tone-${tone(x)}` : '');
+  const mark = x => (tone(x) ? `<span class="mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${TONES[tone(x)][1]}"/></svg><span class="sr">${TONES[tone(x)][0]}</span></span>` : '');
+  if (!full) return `<div class="items">${items.map(x => `<span class="item${toned(x)}" title="${esc([x.label, x.value, x.note, TONES[tone(x)]?.[0]].filter(Boolean).join(': '))}">${icon(x)}<span class="sr">${esc(x.label)}</span>${x.short ? `<span class="val">${esc(x.short)}</span>` : ''}${mark(x)}</span>`).join('')}</div>`;
+  const inner = x => `<span class="what">${icon(x)}<span class="label">${esc(x.label)}</span>${mark(x)}</span><span class="val">${esc(x.value || 'Done')}</span>${x.note ? `<span class="note">${esc(x.note)}</span>` : ''}`;
+  const n = Math.min(4, items.length);
+  // Without keys the cards are one button; with them, each is its own and the whole day has one under them.
+  if (!items.some(x => x.key)) return `<button class="cards" id="open" title="See the whole day" style="--n:${n}">${items.map(x => `<span class="card${toned(x)}">${inner(x)}</span>`).join('')}</button>`;
+  return `<div class="cards keyed" style="--n:${n}">${items.map(x => `<button class="card${toned(x)}"${x.key ? ` data-key="${esc(String(x.key))}"` : ''}>${inner(x)}</button>`).join('')}</div><button class="btn whole" id="open">See the whole day</button>`;
 }
 
 // A month as a table; `names` prints festival names in the cells, otherwise they are for screen readers only.
@@ -467,9 +539,27 @@ function yearBar() {
 }
 
 const ICON = (d, name = '') => `<svg class="${name}" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
-// iPhones and some in-app browsers cannot do this, so there the button explains the home screen instead.
-const FULL = document.fullscreenEnabled || !matchMedia('(display-mode: standalone)').matches
-  ? `<button class="btn icon" id="full" aria-label="Full screen" title="Full screen (F)">${ICON('M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10')}</button>` : '';
+// A host with toggleMax gets Maximize / Restore: it resizes the frame itself, so this works on iPhones too.
+// iPhones and some in-app browsers cannot do full screen, so there the button explains the home screen instead.
+const MAX_ICON = max => ICON(max ? 'M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5' : 'M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10');
+function FULL() {
+  if (HOST?.toggleMax) {
+    const max = !!HOST.maximized, name = max ? 'Restore' : 'Maximize';
+    return `<button class="btn icon" id="full" aria-label="${name}" aria-pressed="${max}" title="${name} (F)">${MAX_ICON(max)}</button>`;
+  }
+  return document.fullscreenEnabled || !matchMedia('(display-mode: standalone)').matches
+    ? `<button class="btn icon" id="full" aria-label="Full screen" title="Full screen (F)">${MAX_ICON(false)}</button>` : '';
+}
+// The host can change `maximized` later or by its own controls: after a toggle, on a resize and each second.
+function paintMax() {
+  const button = HOST?.toggleMax && document.getElementById('full');
+  if (!button || button.getAttribute('aria-pressed') === String(!!HOST.maximized)) return;
+  const max = !!HOST.maximized, name = max ? 'Restore' : 'Maximize';
+  button.setAttribute('aria-pressed', max);
+  button.setAttribute('aria-label', name);
+  button.title = `${name} (F)`;
+  button.innerHTML = MAX_ICON(max);
+}
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 const THEME = () => `<button class="btn icon" id="theme" aria-label="Dark mode" aria-pressed="${isDark()}" title="Light or dark">${ICON('M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z', 'moon')}${ICON('M10.8 8a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 0 1 5.6 0zM8 1v1.2M8 13.8V15M1 8h1.2M13.8 8H15M3.05 3.05l.85.85M12.1 12.1l.85.85M3.05 12.95l.85-.85M12.1 3.9l.85-.85', 'sun')}</button>`;
 const GEAR = `<button class="btn icon" popovertarget="settings" aria-label="Settings" title="Settings">${ICON('M2 5h6M12 5h2M2 11h2M8 11h6M10 3.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6zM6 9.2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z')}</button>`;
@@ -528,7 +618,7 @@ function spanAt(step) {
 
 function yearPage() {
   const years = Array.from({ length: LAST - FIRST + 1 }, (_, i) => `<option${FIRST + i === YEAR ? ' selected' : ''}>${FIRST + i}</option>`).join('');
-  return `${yearBar()}<header class="top"><div class="pick"><h1 tabindex="-1">${YEAR}</h1>${DOWN}<select id="year" aria-label="Go to year">${years}</select></div><nav aria-label="Calendar"><span class="main">${pager(yearAt(YEAR - 1), viewPicker('Year', today.startsWith(YEAR) ? today : iso(1, 1)), yearAt(YEAR + 1))}${TODAY}</span>${THEME()}${FULL}${GEAR}${INFO}</nav></header>
+  return `${yearBar()}<header class="top"><div class="pick"><h1 tabindex="-1">${YEAR}</h1>${DOWN}<select id="year" aria-label="Go to year">${years}</select></div><nav aria-label="Calendar"><span class="main">${pager(yearAt(YEAR - 1), viewPicker('Year', today.startsWith(YEAR) ? today : iso(1, 1)), yearAt(YEAR + 1))}${TODAY}</span>${THEME()}${FULL()}${GEAR}${INFO}</nav></header>
 <div class="months">${MONTHS.map((name, i) => `<section><h2><a href="#${YEAR}-${i + 1}">${name}</a></h2>${table(i + 1, false)}</section>`).join('')}</div>`;
 }
 
@@ -538,7 +628,7 @@ function monthPage(m) {
     const d = +x.d.slice(8);
     return `<li><time datetime="${x.d}">${WEEK[weekday(m, d)].slice(0, 3)} ${d} ${MONTHS[m - 1].slice(0, 3)}</time><span class="${x.hol ? 'red' : ''}">${label(x)}</span></li>`;
   }).join('');
-  return `${yearBar()}<header class="top"><div class="title"><h1 tabindex="-1">${MONTHS[m - 1]} ${YEAR}</h1>${marathiTitle(dates)}</div><nav aria-label="Calendar"><span class="main">${pager(monthAt(m - 1), viewPicker('Month', dates.includes(today) ? today : dates[0]), monthAt(m + 1))}${TODAY}</span>${THEME()}${FULL}${GEAR}${INFO}</nav></header>
+  return `${yearBar()}<header class="top"><div class="title"><h1 tabindex="-1">${MONTHS[m - 1]} ${YEAR}</h1>${marathiTitle(dates)}</div><nav aria-label="Calendar"><span class="main">${pager(monthAt(m - 1), viewPicker('Month', dates.includes(today) ? today : dates[0]), monthAt(m + 1))}${TODAY}</span>${THEME()}${FULL()}${GEAR}${INFO}</nav></header>
 <div class="grid">${table(m, true)}</div>${list ? `<ul class="list">${list}</ul>` : ''}`;
 }
 
@@ -553,7 +643,7 @@ function daysPage() {
     const cls = [(hol || !w) && 'red', hol && 'hol', date < today && 'done', date === today && 'today'].filter(Boolean).join(' ');
     return `<li${date === today ? ' aria-current="date"' : ''}>${wd}<a class="${cls}" href="${dayLink(date)}" aria-label="${WEEK[w]} ${d} ${MONTHS[month - 1]}">${d}</a><div class="names">${on.map(x => `<span class="${x.hol ? 'red' : ''}">${label(x)}</span>`).join('')}</div>${hostItems(date)}${marathi() ? tithiCell(tithiOn(date)) : ''}</li>`;
   }).join('');
-  return `${yearBar()}<header class="top"><div class="title"><h1 tabindex="-1">${spanTitle(dates)}</h1>${marathiTitle(dates.filter(inRange))}</div><nav aria-label="Calendar"><span class="main">${pager(spanAt(-1), viewPicker(week ? 'Week' : '15 days', ...(dates.includes(today) ? [today] : [dates.find(inRange), week && inRange(dates[3]) ? dates[3] : undefined])), spanAt(1))}${TODAY}</span>${THEME()}${FULL}${GEAR}${INFO}</nav></header>
+  return `${yearBar()}<header class="top"><div class="title"><h1 tabindex="-1">${spanTitle(dates)}</h1>${marathiTitle(dates.filter(inRange))}</div><nav aria-label="Calendar"><span class="main">${pager(spanAt(-1), viewPicker(week ? 'Week' : '15 days', ...(dates.includes(today) ? [today] : [dates.find(inRange), week && inRange(dates[3]) ? dates[3] : undefined])), spanAt(1))}${TODAY}</span>${THEME()}${FULL()}${GEAR}${INFO}</nav></header>
 <ol class="days${week ? '' : ' fifteen'}">${days}</ol>`;
 }
 
@@ -672,7 +762,7 @@ function dayPage() {
   const isToday = DAY === today, name = short(WEEK[new Date(DAY).getUTCDay()]);
   const title = today.startsWith(y) ? `${name}, ${d} ${MONTHS[m - 1]}` : `${name}, ${d} ${short(MONTHS[m - 1])} ${y}`;
   const on = DAYS.filter(x => x.d === DAY).map(x => `<span class="${x.hol ? 'red' : ''}">${label(x)}</span>`).join(' · ');
-  return `<header class="top"><div class="title"><h1 tabindex="-1">${title}</h1>${SHOW.sky ? '' : marathiDay()}</div><nav aria-label="Calendar"><span class="main">${pager(dayAt(-1), viewPicker('Day', DAY), dayAt(1))}${TODAY}</span>${SHOW.sky ? '' : THEME()}${FULL}${GEAR}${INFO}</nav></header>
+  return `<header class="top"><div class="title"><h1 tabindex="-1">${title}</h1>${SHOW.sky ? '' : marathiDay()}</div><nav aria-label="Calendar"><span class="main">${pager(dayAt(-1), viewPicker('Day', DAY), dayAt(1))}${TODAY}</span>${SHOW.sky ? '' : THEME()}${FULL()}${GEAR}${INFO}</nav></header>
 ${skyPage()}<div class="now">${on ? `<p class="on">${on}</p>` : ''}${hostItems(DAY, true)}${isToday ? todayBody() : otherBody()}</div>`;
 }
 function todayBody() {
@@ -751,7 +841,8 @@ app.addEventListener('touchend', e => {
 }, { passive: true });
 
 function toggleFull() {
-  if (document.fullscreenElement) document.exitFullscreen();
+  if (HOST?.toggleMax) { HOST.toggleMax(); paintMax(); }
+  else if (document.fullscreenElement) document.exitFullscreen();
   else if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => {});
   else document.getElementById('fullhelp').showPopover();
 }
@@ -771,9 +862,10 @@ app.addEventListener('click', e => {
   const button = e.target.closest('button');
   if (button?.id === 'full') toggleFull();
   if (button?.id === 'theme') toggleTheme(button);
-  if (button?.id === 'open') {
+  if (button?.id === 'open' || button?.classList.contains('card')) {
     if (document.fullscreenElement) document.exitFullscreen(); // the details open outside this page
-    HOST.open(DAY);
+    const { key } = button.dataset;
+    key === undefined ? HOST.open(DAY) : HOST.open(DAY, key);
   }
   if (!e.target.closest('a')) e.target.closest('.month td, .days li')?.querySelector('a')?.click(); // anywhere in the date's box
 });
@@ -794,7 +886,9 @@ for (const input of document.querySelectorAll('[data-show]')) {
   });
 }
 app.addEventListener('change', e => { if (e.target.matches('#year, #view')) location.hash = e.target.value; });
+addEventListener('resize', paintMax);
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && HOST?.toggleMax && HOST.maximized && !document.querySelector(':popover-open')) return toggleFull();
   if (e.target.matches('input, select') || e.ctrlKey || e.metaKey || e.altKey) return;
   const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
   if (step) turn(step);
@@ -803,6 +897,7 @@ addEventListener('keydown', e => {
 addEventListener('hashchange', () => { show(); scrollTo(0, 0); app.querySelector('h1').focus({ preventScroll: true }); });
 function tick() {
   if (getToday() !== today) { today = getToday(); show(); } else updateDay();
+  paintMax();
   setTimeout(tick, 1000 - Date.now() % 1000); // on the second, so the clock never skips one
 }
 if (HOST) document.querySelector('.made').remove();
